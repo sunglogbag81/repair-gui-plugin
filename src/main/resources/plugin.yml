@@ -1,0 +1,28 @@
+name: RepairGUI
+version: ${project.version}
+main: io.github.sunglogbag81.repairgui.RepairGuiPlugin
+api-version: '1.20'
+author: sunglogbag81
+description: 설정 기반 GUI 수리 플러그인
+softdepend: [Citizens]
+commands:
+  수리:
+    description: 수리 GUI를 엽니다.
+    usage: /수리 [reload|give|list]
+    aliases: [repairgui, repair]
+permissions:
+  repairgui.use:
+    description: 수리 GUI를 사용할 수 있습니다.
+    default: true
+  repairgui.admin:
+    description: 관리자 기능을 사용할 수 있습니다.
+    default: op
+  repairgui.reload:
+    description: 설정을 다시 불러옵니다.
+    default: op
+  repairgui.give:
+    description: 수리권을 지급합니다.
+    default: op
+  repairgui.list:
+    description: 수리권 목록을 봅니다.
+    default: op

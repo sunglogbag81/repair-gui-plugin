@@ -1,0 +1,59 @@
+gui:
+  title: "&#6d9dfc수리소"
+  size: 27
+  item-slot: 11
+  ticket-slot: 15
+  preview-slot: 13
+  apply-slot: 22
+  filler-material: GRAY_STAINED_GLASS_PANE
+  filler-name: " "
+
+features:
+  require-permission: true
+  close-return-items: true
+  block-shift-move-into-gui: true
+  only-damaged-items: true
+
+messages:
+  prefix: "&#6d9dfc[수리] &f"
+  no-permission: "&c권한이 없습니다."
+  player-only: "&c플레이어만 사용할 수 있습니다."
+  config-reloaded: "&a설정을 다시 불러왔습니다."
+  invalid-item: "&c왼쪽 칸에 수리할 장비를 올려주세요."
+  invalid-ticket: "&c오른쪽 칸에 올바른 수리권을 올려주세요."
+  item-not-damageable: "&c내구도가 있는 장비만 수리할 수 있습니다."
+  item-not-damaged: "&e이미 완전히 수리된 장비입니다."
+  success: "&a%ticket% 사용 완료! 내구도 %repaired% 만큼 복구했습니다."
+  opened: "&7수리 GUI를 열었습니다."
+  returned-items: "&e남은 아이템을 인벤토리로 반환했습니다."
+  ticket-given: "&a%player%에게 %ticket% x%amount% 지급 완료"
+  unknown-ticket: "&c수리권 키를 찾을 수 없습니다: %key%"
+  usage-admin: "&e/수리 reload | /수리 list | /수리 give <player> <ticket> [amount]"
+
+citizens:
+  enabled: false
+  npc-ids: []
+  require-permission: true
+
+repair-tickets:
+  repair_30:
+    enabled: true
+    material: PAPER
+    display-name: "&#7fd4ff30% 수리권"
+    lore:
+      - "&7최대 내구도의 30%만큼 복구합니다."
+    repair-percent: 30.0
+  repair_60:
+    enabled: true
+    material: PAPER
+    display-name: "&#7fd4ff60% 수리권"
+    lore:
+      - "&7최대 내구도의 60%만큼 복구합니다."
+    repair-percent: 60.0
+  repair_100:
+    enabled: true
+    material: PAPER
+    display-name: "&#7fd4ff100% 수리권"
+    lore:
+      - "&7장비를 완전히 수리합니다."
+    repair-percent: 100.0
