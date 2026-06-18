@@ -1,18 +1,104 @@
+# ==============================================================
+# RepairGUI 설정 파일
+# - /수리 GUI 관련 대부분의 요소를 여기서 바꿀 수 있습니다.
+# - /수리 give <플레이어> <0~100> [수량] 으로 자유 퍼센트 수리권 지급 가능
+# - /수리 give <플레이어> <ticket-key> [수량] 으로 아래 preset/custom 수리권도 지급 가능
+# ==============================================================
+
 gui:
+  # GUI 제목
   title: "&#6d9dfc수리소"
+
+  # 9~54, 9의 배수로 사용하세요.
   size: 27
+
+  # 왼쪽: 수리할 장비
   item-slot: 11
+
+  # 오른쪽: 수리권
   ticket-slot: 15
+
+  # 가운데 미리보기 슬롯
   preview-slot: 13
+
+  # 아래 적용 버튼 슬롯
   apply-slot: 22
+
+  # 빈 칸을 채울 장식 아이템
   filler-material: GRAY_STAINED_GLASS_PANE
   filler-name: " "
 
+  # 기본 미리보기 아이템 이름/설명
+  preview-name: "&b수리 정보"
+  preview-lore:
+    - "&7왼쪽에 장비, 오른쪽에 수리권을 넣어주세요."
+    - "&7동적 수리권은 0~100%까지 자유롭게 만들 수 있습니다."
+
+  # 적용 버튼 이름/설명
+  apply-name: "&a수리 실행"
+  apply-lore:
+    - "&7클릭하면 수리를 진행합니다."
+    - "&7수리권은 1회 사용 시 1장 차감됩니다."
+
+  # 수리 성공 후 미리보기 아이템 이름/설명
+  success-preview-name: "&a수리 완료"
+  success-preview-lore:
+    - "&7수리권: %ticket%"
+    - "&7복구 비율: &f%percent%%"
+    - "&7복구량: &f%repair_amount%"
+    - "&7남은 손상도: &f%remaining_damage%"
+
 features:
+  # true면 repairgui.use 권한이 있어야 GUI 사용 가능
   require-permission: true
+
+  # GUI를 닫을 때 남은 아이템 반환
   close-return-items: true
+
+  # Shift+클릭으로 GUI 안으로 아이템 넣는 것 방지
   block-shift-move-into-gui: true
+
+  # 이미 손상도 0인 아이템은 수리 불가
   only-damaged-items: true
+
+  # true면 손상도 0이어도 허용. 보통 false 추천
+  allow-unsafe-items: false
+
+admin:
+  # /수리 give 에서 숫자 퍼센트 직접 지급 허용 여부
+  allow-dynamic-percent-give: true
+
+  # 숫자가 아니면 repair-tickets의 key로 해석할지 여부
+  allow-ticket-key-fallback: true
+
+  # /수리 give 최대 지급 수량 제한
+  max-give-amount: 64
+
+dynamic-ticket:
+  # 숫자 퍼센트로 지급하는 수리권 기본 재질
+  material: PAPER
+
+  # 리소스팩 모델을 쓸 경우 custom model data 지정
+  # 비우면 적용 안 됨
+  custom-model-data:
+
+  # true면 반짝이 효과 부여
+  glowing: false
+
+  # %percent% 플레이스홀더 사용 가능
+  display-name-template: "&#7fd4ff%percent%% 수리권"
+
+  # %percent% 플레이스홀더 사용 가능
+  lore-template:
+    - "&7최대 내구도의 %percent%% 만큼 복구합니다."
+    - "&8동적 지급 수리권"
+
+sounds:
+  # 비워두면 해당 사운드 사용 안 함
+  open: BLOCK_ANVIL_USE
+  success: ENTITY_PLAYER_LEVELUP
+  fail: ENTITY_VILLAGER_NO
+  give: ENTITY_ITEM_PICKUP
 
 messages:
   prefix: "&#6d9dfc[수리] &f"
@@ -23,37 +109,55 @@ messages:
   invalid-ticket: "&c오른쪽 칸에 올바른 수리권을 올려주세요."
   item-not-damageable: "&c내구도가 있는 장비만 수리할 수 있습니다."
   item-not-damaged: "&e이미 완전히 수리된 장비입니다."
-  success: "&a%ticket% 사용 완료! 내구도 %repaired% 만큼 복구했습니다."
+  success: "&a%ticket% 사용 완료! %percent%% 기준으로 내구도 %repaired% 만큼 복구했습니다."
   opened: "&7수리 GUI를 열었습니다."
   returned-items: "&e남은 아이템을 인벤토리로 반환했습니다."
   ticket-given: "&a%player%에게 %ticket% x%amount% 지급 완료"
   unknown-ticket: "&c수리권 키를 찾을 수 없습니다: %key%"
-  usage-admin: "&e/수리 reload | /수리 list | /수리 give <player> <ticket> [amount]"
+  usage-admin: "&e/수리 reload | /수리 list | /수리 give <player> <0~100 또는 ticket-key> [amount]"
 
 citizens:
+  # true면 아래 npc-ids 에 적힌 NPC 우클릭 시 GUI 오픈
   enabled: false
+
+  # /npc id 로 확인한 숫자 ID를 넣으세요.
   npc-ids: []
+
+  # true면 NPC로 열 때도 repairgui.use 권한 검사
   require-permission: true
 
 repair-tickets:
+  # 아래는 예시 preset 입니다.
+  # 원하면 마음대로 추가/수정/삭제해도 됩니다.
   repair_30:
     enabled: true
     material: PAPER
     display-name: "&#7fd4ff30% 수리권"
     lore:
-      - "&7최대 내구도의 30%만큼 복구합니다."
+      - "&730% 만큼 복구합니다."
+      - "&8preset ticket"
     repair-percent: 30.0
+    custom-model-data:
+    glowing: false
+
   repair_60:
     enabled: true
     material: PAPER
     display-name: "&#7fd4ff60% 수리권"
     lore:
-      - "&7최대 내구도의 60%만큼 복구합니다."
+      - "&760% 만큼 복구합니다."
+      - "&8preset ticket"
     repair-percent: 60.0
+    custom-model-data:
+    glowing: false
+
   repair_100:
     enabled: true
     material: PAPER
     display-name: "&#7fd4ff100% 수리권"
     lore:
-      - "&7장비를 완전히 수리합니다."
+      - "&7완전히 수리합니다."
+      - "&8preset ticket"
     repair-percent: 100.0
+    custom-model-data:
+    glowing: true

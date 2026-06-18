@@ -45,7 +45,10 @@ public final class RepairCommand implements CommandExecutor, TabCompleter {
             case "reload" -> handleReload(sender);
             case "list" -> handleList(sender);
             case "give" -> handleGive(sender, args);
-            default -> { config.sendMessage(sender, "usage-admin"); yield true; }
+            default -> {
+                config.sendMessage(sender, "usage-admin");
+                yield true;
+            }
         };
     }
 
@@ -64,7 +67,8 @@ public final class RepairCommand implements CommandExecutor, TabCompleter {
             config.sendMessage(sender, "no-permission");
             return true;
         }
-        sender.sendMessage("수리권: " + String.join(", ", config.getTickets().keySet()));
+        sender.sendMessage("수리권 키: " + String.join(", ", config.getTickets().keySet()));
+        sender.sendMessage("추가로 /수리 give <플레이어> <0~100> [수량] 형식으로 자유 퍼센트 수리권도 지급할 수 있습니다.");
         return true;
     }
 
@@ -82,27 +86,57 @@ public final class RepairCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage("플레이어를 찾을 수 없습니다: " + args[1]);
             return true;
         }
-        RepairTicketDefinition definition = config.getTicket(args[2]);
-        if (definition == null || !definition.enabled()) {
-            config.sendMessage(sender, "unknown-ticket", Map.of("%key%", args[2]));
-            return true;
-        }
+
         int amount = 1;
         if (args.length >= 4) {
             try {
-                amount = Math.max(1, Integer.parseInt(args[3]));
+                amount = Math.max(1, Math.min(config.getMaxGiveAmount(), Integer.parseInt(args[3])));
             } catch (NumberFormatException ignored) {
             }
         }
-        var item = plugin.createTicketItem(definition);
+
+        Double percentValue = tryParseDouble(args[2]);
+        var item = switchTicketOrPercent(args[2], percentValue);
+        if (item == null) {
+            config.sendMessage(sender, "unknown-ticket", Map.of("%key%", args[2]));
+            return true;
+        }
         item.setAmount(amount);
         target.getInventory().addItem(item);
+        target.sendMessage("§a수리권을 지급받았습니다.");
+        plugin.playGiveSound(target);
+        String ticketLabel = item.hasItemMeta() && item.getItemMeta() != null && item.getItemMeta().hasDisplayName()
+                ? item.getItemMeta().getDisplayName()
+                : args[2];
         config.sendMessage(sender, "ticket-given", Map.of(
                 "%player%", target.getName(),
-                "%ticket%", definition.displayName(),
+                "%ticket%", ticketLabel,
                 "%amount%", String.valueOf(amount)
         ));
         return true;
+    }
+
+    private org.bukkit.inventory.ItemStack switchTicketOrPercent(String token, Double percentValue) {
+        if (percentValue != null && config.isAllowDynamicPercentGive()) {
+            double clamped = config.clampPercent(percentValue);
+            return plugin.createDynamicTicket(clamped);
+        }
+        if (!config.isAllowTicketKeyFallback()) {
+            return null;
+        }
+        RepairTicketDefinition definition = config.getTicket(token);
+        if (definition == null || !definition.enabled()) {
+            return null;
+        }
+        return plugin.createTicketItem(definition);
+    }
+
+    private Double tryParseDouble(String input) {
+        try {
+            return Double.parseDouble(input.replace("%", "").trim());
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 
     @Override
@@ -114,7 +148,9 @@ public final class RepairCommand implements CommandExecutor, TabCompleter {
             return filter(Bukkit.getOnlinePlayers().stream().map(Player::getName).toList(), args[1]);
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("give")) {
-            return filter(new ArrayList<>(config.getTickets().keySet()), args[2]);
+            List<String> suggestions = new ArrayList<>(config.getTickets().keySet());
+            suggestions.addAll(List.of("0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100"));
+            return filter(suggestions, args[2]);
         }
         return List.of();
     }

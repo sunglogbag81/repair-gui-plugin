@@ -3,7 +3,6 @@ package io.github.sunglogbag81.repairgui.listener;
 import io.github.sunglogbag81.repairgui.RepairGuiPlugin;
 import io.github.sunglogbag81.repairgui.config.RepairConfig;
 import io.github.sunglogbag81.repairgui.gui.RepairMenuHolder;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -49,10 +48,7 @@ public final class RepairGuiListener implements Listener {
             }
         } else if (event.isShiftClick() && config.isBlockShiftMoveIntoGui()) {
             event.setCancelled(true);
-            return;
         }
-
-        Bukkit.getScheduler().runTask(plugin, () -> { });
     }
 
     @EventHandler

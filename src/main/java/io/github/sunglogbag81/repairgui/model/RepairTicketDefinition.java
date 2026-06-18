@@ -9,5 +9,7 @@ public record RepairTicketDefinition(String key,
                                      Material material,
                                      String displayName,
                                      List<String> lore,
-                                     double repairPercent) {
+                                     double repairPercent,
+                                     Integer customModelData,
+                                     boolean glowing) {
 }
